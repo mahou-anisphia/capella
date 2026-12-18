@@ -158,7 +158,8 @@ detect_compose() {
 info "Parsing $ENV_FILE"
 parse_env_file "$ENV_FILE"
 
-[[ -n $(dotenv_get DATABASE_URL) ]] || die "DATABASE_URL is missing or empty in $ENV_FILE"
+[[ -n $(dotenv_get DATABASE_URL) ]] ||
+  warn "DATABASE_URL is not set in $ENV_FILE; the app will save habits in each browser (IndexedDB) only"
 
 PORT=$(dotenv_get PORT)
 if [[ -z $PORT ]]; then

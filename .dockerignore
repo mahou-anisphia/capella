@@ -24,8 +24,9 @@ next-env.d.ts
 .DS_Store
 *.log
 
-# Not needed to build the app
+# Not needed to build the app (browser migrations are bundled into src/lib/local-db)
 drizzle
+scripts
 **/*.test.ts
 vitest.config.ts
 *.md

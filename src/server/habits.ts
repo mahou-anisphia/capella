@@ -1,14 +1,12 @@
-import "server-only";
-
 import { TRPCError } from "@trpc/server";
 import { asc, eq } from "drizzle-orm";
 
 import { todayInAppZone, type ISODate } from "~/lib/dates";
 import { computeHabitStats } from "~/lib/habit-stats";
-import { type db as Db } from "~/server/db";
 import { habits } from "~/server/db/schema";
+import { type Database } from "~/server/db/types";
 
-type Database = typeof Db;
+// Shared by the routers, so it runs on the server and in the browser (see `~/server/api/trpc`).
 
 /** Habit with everything the stats need, loaded in one relational query. */
 const withStatsInputs = {

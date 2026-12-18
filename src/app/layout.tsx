@@ -3,12 +3,16 @@ import "~/styles/globals.css";
 import { type Metadata, type Viewport } from "next";
 import { Nunito, Quicksand } from "next/font/google";
 
+import { DataGate } from "~/components/data-source/data-gate";
+import { DataSourceProvider } from "~/components/data-source/data-source-provider";
+import { LocalNotice } from "~/components/data-source/local-notice";
 import { SiteHeader } from "~/components/layout/site-header";
 import { RegisterServiceWorker } from "~/components/pwa/register-service-worker";
 import { ThemeColorSync } from "~/components/theme/theme-color-sync";
 import { ThemeProvider } from "~/components/theme/theme-provider";
 import { Toaster } from "~/components/ui/sonner";
 import { THEME_BACKGROUND } from "~/lib/theme-colors";
+import { getDataSource } from "~/server/data-source";
 import { TRPCReactProvider } from "~/trpc/react";
 
 // Every page depends on "today" and live data, so never prerender at build time.
@@ -40,9 +44,11 @@ const quicksand = Quicksand({
   variable: "--font-quicksand",
 });
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const dataSource = await getDataSource();
+
   return (
     // next-themes sets data-theme before hydration.
     <html
@@ -53,12 +59,15 @@ export default function RootLayout({
       <body className="min-h-dvh">
         <ThemeProvider>
           <ThemeColorSync />
-          <TRPCReactProvider>
-            <SiteHeader />
-            <main className="mx-auto w-full max-w-2xl px-4 pb-16">
-              {children}
-            </main>
-          </TRPCReactProvider>
+          <DataSourceProvider value={dataSource}>
+            <TRPCReactProvider local={dataSource.mode === "local"}>
+              <SiteHeader />
+              <main className="mx-auto w-full max-w-2xl px-4 pb-16">
+                {!dataSource.configured && <LocalNotice />}
+                <DataGate>{children}</DataGate>
+              </main>
+            </TRPCReactProvider>
+          </DataSourceProvider>
           <Toaster position="bottom-center" />
         </ThemeProvider>
         <RegisterServiceWorker />

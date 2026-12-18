@@ -10,25 +10,22 @@ import { initTRPC } from "@trpc/server";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
-import { db } from "~/server/db";
+import { type Database } from "~/server/db/types";
 
 /**
  * 1. CONTEXT
  *
  * This section defines the "contexts" that are available in the backend API.
  *
- * These allow you to access things when processing a request, like the database, the session, etc.
- *
- * This helper generates the "internals" for a tRPC context. The API handler and RSC clients each
- * wrap this and provides the required context.
+ * The routers run in two places with the same code: on the server against Postgres
+ * (`~/server/api/context`) and in the browser against PGlite (`~/lib/local-db`). So this file, the
+ * routers and everything they import must stay free of server-only modules.
  *
  * @see https://trpc.io/docs/server/context
  */
-export const createTRPCContext = async (opts: { headers: Headers }) => {
-  return {
-    db,
-    ...opts,
-  };
+export type TRPCContext = {
+  db: Database;
+  headers: Headers;
 };
 
 /**
@@ -38,7 +35,9 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
  * ZodErrors so that you get typesafety on the frontend if your procedure fails due to validation
  * errors on the backend.
  */
-const t = initTRPC.context<typeof createTRPCContext>().create({
+const t = initTRPC.context<TRPCContext>().create({
+  // The routers also run in the browser for browser storage (see Part 1).
+  allowOutsideOfServer: true,
   transformer: superjson,
   errorFormatter({ shape, error }) {
     return {

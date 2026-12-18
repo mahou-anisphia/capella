@@ -2,6 +2,7 @@ import { type Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { parseId } from "~/lib/route-params";
+import { serverDataEnabled } from "~/server/data-source";
 import { api, HydrateClient } from "~/trpc/server";
 import { DeleteHabit } from "./_components/delete-habit";
 import { HabitDetailsForm } from "./_components/habit-details-form";
@@ -16,7 +17,7 @@ export default async function HabitSettingsPage({
 }) {
   const id = parseId((await params).id);
   if (!id) notFound();
-  void api.habit.get.prefetch({ id });
+  if (await serverDataEnabled()) void api.habit.get.prefetch({ id });
 
   return (
     <HydrateClient>
